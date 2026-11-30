@@ -153,10 +153,10 @@ export default function Contagem({ lancamentoMs, onZero }: Props) {
     <main className={`lc-contagem${final ? " is-final" : ""}${escuro ? " is-escuro" : ""}`} id="conteudo">
       <header className="lc-topo">
         <img className="lc-marca" src={marcaClara} alt="Intermedi" width="581" height="370" />
-        <p className="lc-produto">
+        <a className="lc-produto" href="https://auvox.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Um produto Auvox (abre o site da Auvox)">
           <span>Um produto <b>Auvox</b></span>
-          <img src={logoAuvox} alt="Auvox" width="612" height="408" />
-        </p>
+          <img src={logoAuvox} alt="" width="612" height="408" />
+        </a>
       </header>
 
       <div className="lc-relogio" role="timer" aria-label={frase}>

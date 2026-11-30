@@ -238,6 +238,9 @@ html.lc-ativo body {
   color: var(--lc-nevoa);
   animation: lc-sobe 1s var(--lc-ease) 0.2s backwards;
 }
+.lc-produto { text-decoration: none; transition: opacity 0.2s ease; }
+.lc-produto:hover { opacity: 0.8; }
+.lc-produto:focus-visible { outline: 2px solid var(--lc-menta); outline-offset: 4px; border-radius: 6px; }
 .lc-produto b {
   color: #fff;
   font-weight: 600;
