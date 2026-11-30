@@ -133,8 +133,9 @@ export function BoasVindasDemo({ jaIniciada, onConcluir }: { jaIniciada: boolean
                   aria-invalid={Boolean(erro)}
                   aria-describedby={erro ? `${uid}-erro` : undefined}
                 />
-                <button type="submit" className="bvd-botao" disabled={saindo}>
-                  Começar <Seta />
+                {/* no celular só a seta aparece; o nome do botão continua para leitores de tela */}
+                <button type="submit" className="bvd-botao" disabled={saindo} aria-label="Começar">
+                  <span className="bvd-botao-texto">Começar</span> <Seta />
                 </button>
               </div>
               {erro && <p id={`${uid}-erro`} className="bvd-erro" role="alert">{erro}</p>}

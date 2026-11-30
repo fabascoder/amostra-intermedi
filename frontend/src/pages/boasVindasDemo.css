@@ -326,18 +326,24 @@
   .bvd-botao { min-height: 46px; }
 }
 
+/* Celular: a mesma pílula, com o campo largo e só a seta no fim */
 @media (max-width: 480px) {
   .bvd-campo {
-    flex-direction: column;
-    padding: 8px;
-    border-radius: 24px;
+    padding: 5px;
   }
   .bvd-campo input {
-    width: 100%;
-    text-align: center;
+    height: 46px;
+    padding: 0 8px 0 18px;
+    font-size: 17px;
   }
   .bvd-campo .bvd-botao {
-    width: 100%;
+    width: 46px;
+    min-height: 46px;
+    height: 46px;
+    padding: 0;
+  }
+  .bvd-campo .bvd-botao-texto {
+    display: none;
   }
 }
 
