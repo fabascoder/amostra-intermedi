@@ -1,6 +1,6 @@
-// Fotos reais dos remédios, as mesmas do intermedi-back-end
-// (database/fotos-padrao/remedio-*.webp), reduzidas para 480 px.
-// Remédio sem foto (ex.: Cetirizina) continua com a ilustração da caixa.
+// Fotos dos remédios, 480 px com fundo branco. As caixas foram trocadas em 30/11/2026;
+// Simeticona e Dexclorfeniramina seguem com as fotos do intermedi-back-end.
+// Remédio sem foto continua com a ilustração da caixa.
 const ARQUIVOS = import.meta.glob("../assets/remedios/*.webp", { eager: true, import: "default" }) as Record<string, string>;
 
 const POR_NOME = new Map(
