@@ -6,6 +6,7 @@ import { useSituacaoSessao, useVigiaSessao } from "./session/hooks";
 import { ConvitesPosVisita } from "./shared/Convites";
 import type { ExperienciaId } from "./types";
 import { ensaioAtual, faseInicial, momentoLancamento } from "./lancamento/fase";
+import { sessaoStore } from "./session/session";
 
 // Cada experiência é um pedaço separado do bundle: quem abre só o aplicativo
 // nunca baixa o código e o CSS das plataformas do gerente, e vice-versa.
@@ -97,7 +98,9 @@ export default function App() {
   // Antes do lançamento só a contagem; no zero (ou na primeira visita depois
   // dele) a abertura; depois, a plataforma. Ela é montada por baixo da
   // abertura no fim do filme, para a passagem não ter corte.
-  const [fase] = useState(faseInicial);
+  // Link livre da equipe (?livre=CODIGO): entra direto na plataforma, sem a
+  // contagem nem a abertura, mesmo antes do lançamento (fica neste navegador).
+  const [fase] = useState(() => (sessaoStore.get().sessao?.livre ? "demo" : faseInicial()));
   const [lancando, setLancando] = useState(fase !== "demo");
   const [plataforma, setPlataforma] = useState(fase === "demo");
   const montarPlataforma = useCallback(() => setPlataforma(true), []);
