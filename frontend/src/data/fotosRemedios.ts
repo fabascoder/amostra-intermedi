@@ -1,5 +1,5 @@
 // Fotos dos remédios, 480 px com fundo branco. As caixas foram trocadas em 30/11/2026;
-// Simeticona e Dexclorfeniramina seguem com as fotos do intermedi-back-end.
+// Todas vieram de fotos das caixas reais enviadas pela equipe.
 // Remédio sem foto continua com a ilustração da caixa.
 const ARQUIVOS = import.meta.glob("../assets/remedios/*.webp", { eager: true, import: "default" }) as Record<string, string>;
 

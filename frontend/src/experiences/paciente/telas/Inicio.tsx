@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { REMEDIOS } from "../../../data/remedios";
 import { formatarHora, usePaciente, diaChave } from "../../../demoServices/patientService";
 import { ContadorSessao } from "../../../shared/Sessao";
-import { farmaciasPorDistancia, formatoComprimido, itensEmEstoque, LOCAL_PACIENTE } from "../dados";
+import { farmaciasPorDistancia, formatoComprimido, itensEmEstoque, LOCAL_PACIENTE, umaDose } from "../dados";
 import { BalaoMascote } from "../components/BalaoMascote";
 import { Ionicon } from "../components/Ionicon";
 import { NovidadesFarmacias } from "../components/NovidadesFarmacias";
@@ -93,7 +93,7 @@ export default function Inicio() {
                 <MiniaturaRemedio tom="neutral" formato={formatoComprimido(dose.remedio)} tamanho={48} />
                 <span className="a-flex">
                   <span className="t-bodyBold a-uma-linha">{dose.remedio.nomeRemedio} {dose.remedio.dosagemRemedio}</span>
-                  <span className="t-label a-uma-linha">{formatoComprimido(dose.remedio) === "capsule" ? "1 cápsula" : "1 comprimido"}</span>
+                  <span className="t-label a-uma-linha">{umaDose(dose.remedio)}</span>
                 </span>
                 {dose.status === "tomado" ? <Tag rotulo="Tomado" tom="green" /> : dose.status === "pulado" ? <Tag rotulo="Pulada" tom="neutral" /> : <Tag rotulo={formatarHora(dose.horario)} tom="amber" />}
               </button>

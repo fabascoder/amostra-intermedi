@@ -46,6 +46,13 @@ export function formatoComprimido(r: Remedio): FormatoComprimido {
   return "oval";
 }
 
+/** "1 comprimido", "1 cápsula" ou "1 dose" (xarope, solução, suspensão, gotas). */
+export function umaDose(r: Remedio): string {
+  const forma = normalizar(r.formaFarmaceutica);
+  if (/xarope|soluc|suspens|emuls|gota/.test(forma)) return "1 dose";
+  return formatoComprimido(r) === "capsule" ? "1 cápsula" : "1 comprimido";
+}
+
 /** Receita em palavras simples, para quem vai comprar. */
 export function textoReceita(r: Remedio): string {
   if (r.tarjaRemedio === "sem_tarja") return "Não precisa";
