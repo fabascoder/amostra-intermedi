@@ -173,9 +173,9 @@ export default function Contagem({ lancamentoMs, onZero }: Props) {
         <div className="lc-esq">
         {destaque && <p className="lc-dia" key={destaque}>{destaque}</p>}
         <p className="lc-chamada">
-          <span>{TEXTOS.chamada}</span>
           <span>{TEXTOS.apoio}</span>
         </p>
+        <p className="lc-fique">{TEXTOS.fique}</p>
         </div>
         <div className="lc-data">
           <span className="lc-evento">{TEXTOS.evento}</span>

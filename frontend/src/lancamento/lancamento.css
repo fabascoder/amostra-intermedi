@@ -270,6 +270,17 @@ html.lc-ativo body {
 .lc-data {
   gap: 6px;
 }
+.lc-chamada span:only-child {
+  color: #fff;
+  font-weight: 500;
+}
+.lc-fique {
+  margin: -6px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--lc-nevoa);
+  animation: lc-sobe 1.1s var(--lc-ease) 1.18s backwards;
+}
 .lc-evento {
   color: var(--lc-menta) !important;
   font-weight: 600;

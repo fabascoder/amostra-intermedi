@@ -20,6 +20,8 @@ export const TEXTOS = {
   destaque: "conexão.",
   boasVindas: "Boas-vindas ao Intermedi.",
   evento: "Apresentação do TCC",
+  /** nota sob a frase: quem ficar na página vê o site abrir no zero */
+  fique: "Fique nesta página: quando o tempo acabar, o site abre aqui.",
 } as const;
 
 /** Onde é a apresentação (o link abre o endereço no mapa). */
