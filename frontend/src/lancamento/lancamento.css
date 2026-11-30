@@ -74,31 +74,6 @@ html.lc-ativo body {
   height: auto;
   animation: lc-sobe 1s var(--lc-ease) 0.1s backwards;
 }
-.lc-som {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px 0 12px;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--lc-nevoa);
-  font: 500 14px/1 var(--lc-fonte);
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-  animation: lc-sobe 1s var(--lc-ease) 0.2s backwards;
-}
-.lc-som:hover {
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.5);
-}
-.lc-som[aria-pressed="true"] {
-  color: #fff;
-  border-color: rgb(143 224 181 / 0.6);
-  background: rgb(143 224 181 / 0.1);
-}
-.lc-som:focus-visible,
 .lc-pular:focus-visible {
   outline: 2px solid var(--lc-menta);
   outline-offset: 3px;
@@ -250,6 +225,96 @@ html.lc-ativo body {
   .lc-unidade {
     font-size: 12px;
   }
+}
+
+/* ---------- Produto Auvox, dia, TCC e endereço ---------- */
+.lc-produto {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lc-nevoa);
+  animation: lc-sobe 1s var(--lc-ease) 0.2s backwards;
+}
+.lc-produto b {
+  color: #fff;
+  font-weight: 600;
+}
+.lc-produto img {
+  width: auto;
+  height: 30px;
+  filter: brightness(0) invert(1);
+}
+.lc-pe, .lc-esq, .lc-data { min-width: 0; }
+.lc-esq {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+/* "É amanhã" / "É hoje" / "É daqui a pouco": a coisa mais forte depois dos números */
+.lc-dia {
+  margin: 0;
+  padding: 0.12em 0.42em 0.18em;
+  border-radius: 0.22em;
+  background: var(--lc-menta);
+  color: var(--lc-campo);
+  font-size: clamp(36px, 5vw, 76px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  animation: lc-sobe 1.1s var(--lc-ease) 0.9s backwards;
+}
+.lc-data {
+  gap: 6px;
+}
+.lc-evento {
+  color: var(--lc-menta) !important;
+  font-weight: 600;
+  font-size: 15px;
+}
+.lc-quando {
+  color: #fff !important;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.lc-local {
+  overflow-wrap: anywhere;
+  color: var(--lc-nevoa);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 3px;
+}
+.lc-local:hover { color: #fff; }
+.lc-local:focus-visible { outline: 2px solid var(--lc-menta); outline-offset: 3px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Últimas duas horas: o palco escurece e só os números ficam verdes */
+html.lc-ativo.lc-escuro,
+html.lc-ativo.lc-escuro body {
+  background: #0b0d0c;
+}
+.lc-contagem {
+  transition: background-color 1.2s ease;
+}
+.lc-contagem.is-escuro {
+  --lc-campo: #0b0d0c;
+  --lc-verde: #2fd384;
+}
+.lc-contagem.is-escuro .lc-num {
+  color: var(--lc-verde);
+}
+.lc-contagem.is-escuro .lc-dia {
+  background: var(--lc-verde);
+  color: #0b0d0c;
+}
+.lc-contagem.is-escuro .lc-evento {
+  color: var(--lc-verde) !important;
 }
 
 /* ---------- Abertura ---------- */

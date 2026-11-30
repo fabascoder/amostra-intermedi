@@ -9,7 +9,7 @@ import type { Perfil } from "./Abertura";
 import Contagem from "./Contagem";
 import { ensaioAtual, marcarAberturaVista, momentoLancamento } from "./fase";
 import { agora, sincronizarRelogio } from "./relogio";
-import { criarSom, type Som } from "./som";
+import type { Som } from "./som";
 import "./lancamento.css";
 
 // A abertura é um pedaço à parte, baixado durante a contagem. Fica guardada
@@ -73,7 +73,6 @@ export default function Lancamento({ inicio, onMontarDemo, onConcluir }: Props) 
   const [perfil, setPerfil] = useState<Perfil>(perfilInicial);
   const [reduzir] = useState(prefereMenosMovimento);
   const somRef = useRef<Som | null>(null);
-  const [somAtivo, setSomAtivo] = useState(false);
   const [semAbertura, setSemAbertura] = useState(false);
   const [modulo, setModulo] = useState(() => moduloAbertura);
 
@@ -138,22 +137,8 @@ export default function Lancamento({ inicio, onMontarDemo, onConcluir }: Props) 
     onConcluir();
   }, [semAbertura, onMontarDemo, onConcluir]);
 
-  const alternarSom = useCallback(() => {
-    if (somRef.current) {
-      somRef.current.fechar();
-      somRef.current = null;
-      setSomAtivo(false);
-      return;
-    }
-    const som = criarSom();
-    if (!som) return;
-    som.confirmar();
-    somRef.current = som;
-    setSomAtivo(true);
-  }, []);
-
   if (etapa === "contagem") {
-    return <Contagem lancamentoMs={lancamentoMs} onZero={aoZerar} somAtivo={somAtivo} onAlternarSom={alternarSom} />;
+    return <Contagem lancamentoMs={lancamentoMs} onZero={aoZerar} />;
   }
   if (!modulo) return <EsperaZero zero={doZero} />;
   const Abertura = modulo.default;

@@ -85,7 +85,7 @@ function iniciarEnsaio(): Ensaio | null {
   window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   if (!import.meta.env.DEV && !codigoConfere(codigo, HASH_REATIVAR)) return lerEnsaioGuardado();
   const fase: FaseEnsaio = faseParam === "abertura" || faseParam === "depois" ? faseParam : "contagem";
-  const em = Number.isFinite(emParam) && emParam >= 3 ? Math.min(emParam, 3600) : 10;
+  const em = Number.isFinite(emParam) && emParam >= 3 ? Math.min(emParam, 172800) : 10; // até 2 dias: dá pra ensaiar o "É amanhã"
   const quadro = quadroParam !== null && Number.isFinite(Number(quadroParam)) ? Math.max(0, Number(quadroParam)) : null;
   const perfil = perfilParam === "leve" || perfilParam === "pleno" ? perfilParam : null;
   const ensaio = novoEnsaio(fase, em, quadro, perfil);

@@ -19,4 +19,17 @@ export const TEXTOS = {
   /** palavra da frase que a linha sublinha antes de virar rede */
   destaque: "conexão.",
   boasVindas: "Boas-vindas ao Intermedi.",
+  evento: "Apresentação do TCC",
 } as const;
+
+/** Onde é a apresentação (o link abre o endereço no mapa). */
+export const LOCAL = {
+  rua: "Rua Henriqueta Noguez Brieba, 281",
+  bairro: "Conj. Hab. Fazenda do Carmo, São Paulo - SP, 08421-530",
+  mapa:
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent("Rua Henriqueta Noguez Brieba, 281 - Conj. Hab. Fazenda do Carmo, São Paulo - SP, 08421-530"),
+} as const;
+
+/** Nas últimas horas a contagem escurece e os números ficam verdes. */
+export const RETA_FINAL_MS = 2 * 60 * 60 * 1000;

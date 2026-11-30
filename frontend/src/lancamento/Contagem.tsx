@@ -4,7 +4,8 @@
 // que a abertura recebe e transforma em ponto.
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import marcaClara from "../assets/brand/wordmark-light.png";
-import { FUSO, TEXTOS } from "./config";
+import logoAuvox from "../assets/brand/logo-auvox.png";
+import { FUSO, LANCAMENTO, LOCAL, RETA_FINAL_MS, TEXTOS } from "./config";
 import { agora } from "./relogio";
 
 type Partes = { dias: number; horas: number; minutos: number; segundos: number; total: number };
@@ -31,6 +32,18 @@ export function descreverData(ms: number) {
     dia: `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${dia === 1 ? "1º" : dia} de ${pedaco({ month: "long" })}`,
     hora: m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`,
   };
+}
+
+/** Dia do calendário em Brasília ("2026-12-01"), para comparar "hoje" e "amanhã". */
+const diaEm = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(ms));
+
+/** "É amanhã", "É hoje" ou "É daqui a pouco" (nas últimas horas); nada antes disso. */
+function chamadaDoDia(agoraMs: number, lancamentoMs: number): string | null {
+  if (lancamentoMs - agoraMs <= RETA_FINAL_MS) return "É daqui a pouco";
+  const hoje = diaEm(agoraMs), dia = diaEm(lancamentoMs);
+  if (hoje === dia) return "É hoje";
+  if (diaEm(agoraMs + 86_400_000) === dia) return "É amanhã";
+  return null;
 }
 
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
@@ -62,16 +75,25 @@ function NumeroFinal({ n }: { n: number }) {
 type Props = {
   lancamentoMs: number;
   onZero: () => void;
-  somAtivo: boolean;
-  onAlternarSom: () => void;
 };
 
-export default function Contagem({ lancamentoMs, onZero, somAtivo, onAlternarSom }: Props) {
+export default function Contagem({ lancamentoMs, onZero }: Props) {
   const [instante, setInstante] = useState(agora);
   const restante = lancamentoMs - instante;
   const p = partes(restante);
   const final = p.total <= 10;
-  const quando = useMemo(() => descreverData(lancamentoMs), [lancamentoMs]);
+  const escuro = restante <= RETA_FINAL_MS;
+  const destaque = chamadaDoDia(instante, lancamentoMs);
+
+  // reta final: a página inteira escurece (inclusive o fundo atrás do palco e a barra do navegador)
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle("lc-escuro", escuro);
+    if (escuro) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#0B0D0C");
+    return () => html.classList.remove("lc-escuro");
+  }, [escuro]);
+  // a data escrita é sempre a do evento (num ensaio, a contagem é simulada mas o dia não)
+  const quando = useMemo(() => descreverData(LANCAMENTO ? Date.parse(LANCAMENTO) : lancamentoMs), [lancamentoMs]);
 
   useEffect(() => {
     document.title = "Lançamento | Intermedi Demo";
@@ -125,13 +147,13 @@ export default function Contagem({ lancamentoMs, onZero, somAtivo, onAlternarSom
   let ordem = 0;
 
   return (
-    <main className={`lc-contagem${final ? " is-final" : ""}`} id="conteudo">
+    <main className={`lc-contagem${final ? " is-final" : ""}${escuro ? " is-escuro" : ""}`} id="conteudo">
       <header className="lc-topo">
         <img className="lc-marca" src={marcaClara} alt="Intermedi" width="581" height="370" />
-        <button type="button" className="lc-som" aria-pressed={somAtivo} onClick={onAlternarSom}>
-          <SomIcone ativo={somAtivo} />
-          {somAtivo ? "Som da abertura ligado" : "Ligar som da abertura"}
-        </button>
+        <p className="lc-produto">
+          <span>Um produto <b>Auvox</b></span>
+          <img src={logoAuvox} alt="Auvox" width="612" height="408" />
+        </p>
       </header>
 
       <div className="lc-relogio" role="timer" aria-label={frase}>
@@ -148,14 +170,22 @@ export default function Contagem({ lancamentoMs, onZero, somAtivo, onAlternarSom
       </div>
 
       <footer className="lc-pe">
+        <div className="lc-esq">
+        {destaque && <p className="lc-dia" key={destaque}>{destaque}</p>}
         <p className="lc-chamada">
           <span>{TEXTOS.chamada}</span>
           <span>{TEXTOS.apoio}</span>
         </p>
-        <p className="lc-data">
-          <span>{quando.dia}</span>
-          <span>{quando.hora}, horário de Brasília</span>
-        </p>
+        </div>
+        <div className="lc-data">
+          <span className="lc-evento">{TEXTOS.evento}</span>
+          <span className="lc-quando">{quando.dia}, {quando.hora}</span>
+          <a className="lc-local" href={LOCAL.mapa} target="_blank" rel="noopener noreferrer">
+            {LOCAL.rua}<br />{LOCAL.bairro}
+            <span aria-hidden="true"> ↗</span>
+            <span className="sr-only"> (abre o mapa)</span>
+          </a>
+        </div>
       </footer>
 
       {final && <NumeroFinal n={p.total} />}
@@ -163,18 +193,3 @@ export default function Contagem({ lancamentoMs, onZero, somAtivo, onAlternarSom
   );
 }
 
-function SomIcone({ ativo }: { ativo: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" stroke="none" />
-      {ativo ? (
-        <>
-          <path d="M15.5 9a4 4 0 0 1 0 6" />
-          <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
-        </>
-      ) : (
-        <path d="m16 9.5 5 5m0-5-5 5" />
-      )}
-    </svg>
-  );
-}
