@@ -5,7 +5,7 @@ import { LimiteDeFalha } from "./shared/Falha";
 import { useSituacaoSessao, useVigiaSessao } from "./session/hooks";
 import { ConvitesPosVisita } from "./shared/Convites";
 import type { ExperienciaId } from "./types";
-import { ensaioAtual, faseInicial } from "./lancamento/fase";
+import { ensaioAtual, faseInicial, momentoLancamento } from "./lancamento/fase";
 
 // Cada experiência é um pedaço separado do bundle: quem abre só o aplicativo
 // nunca baixa o código e o CSS das plataformas do gerente, e vice-versa.
@@ -70,6 +70,22 @@ class SeguraLancamento extends Component<{ onFalha: () => void; children: ReactN
     return { falhou: true };
   }
   componentDidCatch() {
+    // Antes do horário, nunca abre a plataforma por engano: recarrega uma vez.
+    // O caso comum é uma aba com a página de um deploy anterior pedindo um
+    // pedaço que já não existe; a página nova traz os nomes certos.
+    const ms = momentoLancamento();
+    const CHAVE = "intermedi_lancamento_recarregou";
+    let jaTentou = true;
+    try {
+      jaTentou = sessionStorage.getItem(CHAVE) === "1";
+      if (!jaTentou) sessionStorage.setItem(CHAVE, "1");
+    } catch {
+      /* sem armazenamento: não arrisca recarregar em laço */
+    }
+    if (ms !== null && Date.now() < ms && !jaTentou) {
+      window.location.reload();
+      return;
+    }
     this.props.onFalha();
   }
   render() {
