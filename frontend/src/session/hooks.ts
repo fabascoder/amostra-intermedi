@@ -7,7 +7,9 @@ import type { Progresso } from "../types";
 
 export const useSituacaoSessao = () => useStore(sessaoStore, (e) => situacao(e.sessao));
 export const useNomeDaSessao = () => useStore(sessaoStore, (e) => e.sessao?.nome ?? "");
-export const useExpiraEm =() => useStore(sessaoStore, (e) => e.sessao?.expiresAt ?? null);
+/** Fim da sessão; null quando não há prazo (sem sessão ou acesso livre), e aí nenhum cronômetro aparece. */
+export const useExpiraEm = () => useStore(sessaoStore, (e) => (e.sessao?.livre ? null : e.sessao?.expiresAt ?? null));
+export const useSessaoLivre = () => useStore(sessaoStore, (e) => Boolean(e.sessao?.livre && e.sessao.status === "active"));
 export const useIdSessao = () => useStore(sessaoStore, (e) => (e.sessao?.status === "active" ? e.sessao.sessionId : null));
 export function useProgresso<S>(seletor: (p: Progresso) => S): S {
   return useStore(progressoStore, seletor);

@@ -109,6 +109,8 @@ export type Sessao = {
   status: "active" | "expired";
   /** Primeiro nome do visitante, guardado só na sessão encerrada (pedido de novo acesso). */
   nome?: string;
+  /** Acesso livre (link ?livre=CODIGO da equipe): não expira e não mostra cronômetro. */
+  livre?: boolean;
 };
 
 export type Progresso = {

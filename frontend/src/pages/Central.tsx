@@ -80,7 +80,8 @@ const QUINZE_MIN = 15 * 60 * 1000;
 function SessaoTopo({ visitadas }: { visitadas: number }) {
   const expiraEm = useExpiraEm();
   const situacao = useSituacaoSessao();
-  const agora = useAgora(situacao === "ativa");
+  // acesso livre não tem prazo (expiraEm null): sem relógio correndo
+  const agora = useAgora(situacao === "ativa" && expiraEm !== null);
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
 

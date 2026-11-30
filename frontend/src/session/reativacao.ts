@@ -1,43 +1,28 @@
-// Reativação pela equipe: abrir a amostra com ?reativar=CODIGO no endereço
-// apaga a sessão deste navegador (encerrada ou ainda ativa) e começa de novo,
-// com boas-vindas, nome e três horas novas. Nada aparece na tela.
+// Links da equipe, conferidos uma vez antes do primeiro desenho (main.tsx).
+// Os códigos ficam só como hash, em codigo.ts.
 //
-// O código fica guardado só como hash, para não aparecer escrito no bundle.
-// Sem backend, isso é uma barreira de interface, não uma senha de verdade:
-// quem estudar o código ou apagar o armazenamento do navegador também reinicia.
-import { reativarSessao } from "./session";
-
-const PARAMETRO = "reativar";
-const HASH_DO_CODIGO = "215lwfscpad";
-
-/** Hash de 53 bits (cyrb53). Basta para comparar o código sem guardá-lo em texto. */
-export function hashCodigo(texto: string): string {
-  let h1 = 0xdeadbeef;
-  let h2 = 0x41c6ce57;
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 2654435761);
-    h2 = Math.imul(h2 ^ c, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
-}
-
-/** Teclado do celular costuma pôr maiúscula e espaço: o código é comparado sem eles. */
-export const codigoValido = (codigo: string) => hashCodigo(codigo.trim().toLowerCase()) === HASH_DO_CODIGO;
+// - ?reativar=CODIGO apaga a sessão deste navegador (encerrada ou ainda
+//   ativa) e começa de novo, com boas-vindas, nome e três horas novas.
+// - ?livre=CODIGO abre a amostra sem cronômetro: a sessão deste navegador
+//   deixa de ter prazo e as boas-vindas pulam o passo do tempo. Vale em
+//   qualquer endereço, então /solicitante?livre=CODIGO já entra direto na
+//   experiência. Uma sessão ainda ativa continua com o que já foi feito.
+//
+// O parâmetro some do endereço logo em seguida, e um código errado não faz nada.
+import { HASH_LIVRE, HASH_REATIVAR, codigoConfere } from "./codigo";
+import { liberarSessao, reativarSessao } from "./session";
 
 /** Tira o parâmetro do endereço (na busca ou depois do #, na prévia). Devolve o código, se havia. */
-function retirarParametro(): string | null {
+function retirarParametro(parametro: string): string | null {
   const url = new URL(window.location.href);
-  let codigo = url.searchParams.get(PARAMETRO);
-  if (codigo !== null) url.searchParams.delete(PARAMETRO);
+  let codigo = url.searchParams.get(parametro);
+  if (codigo !== null) url.searchParams.delete(parametro);
   const [rota, busca] = url.hash.split("?");
   if (busca !== undefined) {
     const params = new URLSearchParams(busca);
-    if (params.has(PARAMETRO)) {
-      codigo ??= params.get(PARAMETRO);
-      params.delete(PARAMETRO);
+    if (params.has(parametro)) {
+      codigo ??= params.get(parametro);
+      params.delete(parametro);
       url.hash = params.size ? `${rota}?${params}` : rota;
     }
   }
@@ -46,11 +31,23 @@ function retirarParametro(): string | null {
   return codigo;
 }
 
+/** Devolve true se o endereço trazia o código certo para `hash` (o parâmetro sai do endereço de todo jeito). */
+function codigoDoEndereco(parametro: string, hash: string): boolean {
+  if (typeof window === "undefined") return false;
+  const codigo = retirarParametro(parametro);
+  return codigo !== null && codigoConfere(codigo, hash);
+}
+
 /** Roda uma vez, antes do primeiro desenho. Devolve true se reiniciou a amostra. */
 export function reativarPeloEndereco(): boolean {
-  if (typeof window === "undefined") return false;
-  const codigo = retirarParametro();
-  if (codigo === null || !codigoValido(codigo)) return false;
+  if (!codigoDoEndereco("reativar", HASH_REATIVAR)) return false;
   reativarSessao();
+  return true;
+}
+
+/** Roda uma vez, antes do primeiro desenho. Devolve true se liberou o acesso sem cronômetro. */
+export function liberarPeloEndereco(): boolean {
+  if (!codigoDoEndereco("livre", HASH_LIVRE)) return false;
+  liberarSessao();
   return true;
 }

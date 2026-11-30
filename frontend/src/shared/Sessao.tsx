@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { formatarRestante, useAgora, useExpiraEm, useSituacaoSessao } from "../session/hooks";
+import { formatarRestante, useAgora, useExpiraEm, useSessaoLivre, useSituacaoSessao } from "../session/hooks";
 import { ManagerIcon } from "./icons";
 
 const QUINZE_MIN = 15 * 60 * 1000;
@@ -11,12 +11,14 @@ const QUINZE_MIN = 15 * 60 * 1000;
 export function ContadorSessao({ escuro = false, compacto = false }: { escuro?: boolean; compacto?: boolean }) {
   const expiraEm = useExpiraEm();
   const situacao = useSituacaoSessao();
-  const agora = useAgora(situacao === "ativa");
+  const livre = useSessaoLivre();
+  const agora = useAgora(situacao === "ativa" && !livre);
   if (situacao !== "ativa" || !expiraEm) {
     return (
       <span className={`demo-chip${escuro ? " demo-chip-escuro" : ""}`}>
         <i aria-hidden="true" />
         Modo Demo
+        {livre && !compacto && <span className="demo-chip-sufixo">· acesso livre</span>}
       </span>
     );
   }

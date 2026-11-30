@@ -8,6 +8,8 @@
 //   antes das operações demonstrativas. Nada depende de um setTimeout de 3 h.
 // - Ao expirar, o progresso e os dados demonstrativos são apagados; fica só a
 //   marca de sessão encerrada, para a tela de fim de acesso.
+// - Sessão livre (link ?livre=CODIGO da equipe, ver reativacao.ts): não
+//   expira e não mostra cronômetro. Só o ?reativar=CODIGO a desfaz.
 //
 // LIMITAÇÃO (documentada no README): sem backend, este bloqueio é só da
 // interface. Quem apagar o armazenamento do navegador consegue uma sessão nova.
@@ -34,7 +36,7 @@ const ehSessao = (valor: unknown): valor is Sessao => {
   const s = valor as Sessao;
   return Boolean(s) && typeof s.sessionId === "string" && typeof s.createdAt === "number"
     && typeof s.expiresAt === "number" && (s.status === "active" || s.status === "expired")
-    && s.expiresAt > s.createdAt;
+    && s.expiresAt > s.createdAt && (s.livre === undefined || typeof s.livre === "boolean");
 };
 const ehProgresso = (valor: unknown): valor is Progresso => {
   const p = valor as Progresso;
@@ -87,8 +89,18 @@ export function iniciarSessao(): Sessao {
   verificarSessao();
   const atual = sessaoStore.get().sessao;
   if (atual) return atual;
+  return criarSessao(false);
+}
+
+function criarSessao(livre: boolean): Sessao {
   const agora = Date.now();
-  const sessao: Sessao = { sessionId: novoId(), createdAt: agora, expiresAt: agora + sessionDurationMs(), status: "active" };
+  const sessao: Sessao = {
+    sessionId: novoId(),
+    createdAt: agora,
+    expiresAt: agora + sessionDurationMs(),
+    status: "active",
+    ...(livre && { livre: true }),
+  };
   gravar(STORAGE_KEYS.session, null, sessao);
   sessaoStore.set({ sessao });
   progressoStore.set(PROGRESSO_INICIAL);
@@ -101,6 +113,7 @@ export function iniciarSessao(): Sessao {
 export function verificarSessao(): boolean {
   const sessao = sessaoStore.get().sessao;
   if (!sessao || sessao.status !== "active") return false;
+  if (sessao.livre) return true;
   if (Date.now() >= sessao.expiresAt) {
     encerrarSessao();
     return false;
@@ -129,6 +142,24 @@ export function reativarSessao(): void {
   sessaoStore.set({ sessao: null });
   progressoStore.set(PROGRESSO_INICIAL);
   aoTrocarSessao.forEach((fn) => fn());
+}
+
+/**
+ * Acesso livre pela equipe: a sessão deixa de ter prazo. Uma sessão ainda
+ * ativa só ganha a marca (nome e progresso continuam); sem sessão, ou com ela
+ * encerrada, começa uma nova já livre.
+ */
+export function liberarSessao(): void {
+  if (verificarSessao()) {
+    const atual = sessaoStore.get().sessao!;
+    if (atual.livre) return;
+    const livre: Sessao = { ...atual, livre: true };
+    gravar(STORAGE_KEYS.session, null, livre);
+    sessaoStore.set({ sessao: livre });
+    return;
+  }
+  reativarSessao();
+  criarSessao(true);
 }
 
 function atualizarProgresso(mudar: (p: Progresso) => Progresso): void {

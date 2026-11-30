@@ -3,12 +3,13 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter/index.css";
 import "./styles/base.css";
 import App from "./App";
-import { reativarPeloEndereco } from "./session/reativacao";
+import { liberarPeloEndereco, reativarPeloEndereco } from "./session/reativacao";
 import { verificarSessao } from "./session/session";
 
-// Link de reativação da equipe (?reativar=CODIGO) e validade conferidos antes
-// do primeiro desenho (sessão vencida com a aba fechada).
+// Links da equipe (?reativar=CODIGO e ?livre=CODIGO) e validade conferidos
+// antes do primeiro desenho (sessão vencida com a aba fechada).
 reativarPeloEndereco();
+liberarPeloEndereco();
 verificarSessao();
 
 createRoot(document.getElementById("root")!).render(

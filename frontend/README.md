@@ -229,9 +229,28 @@ Abra o endereço da amostra no aparelho da pessoa com `?reativar=CODIGO` no fim,
 ainda ativa) e a amostra recomeça nas boas-vindas, com três horas novas. O parâmetro some do
 endereço logo em seguida, e um código errado não faz nada.
 
-O código fica em `src/session/reativacao.ts` só como hash (`HASH_DO_CODIGO`). Para trocá-lo,
-gere o hash do novo código (em minúsculas) com `hashCodigo()` desse arquivo e substitua o valor.
-Como não há backend, isso é uma barreira de interface, não uma senha de verdade.
+### Acesso livre, sem cronômetro (equipe)
+
+Abra qualquer endereço da amostra com `?livre=CODIGO` no fim. A sessão daquele navegador deixa
+de ter prazo: nenhum cronômetro aparece (o selo vira "Modo Demo · acesso livre"), a tela de fim
+nunca chega e as boas-vindas pulam o passo do tempo (só pedem o nome). Funciona em qualquer rota,
+então dá para entrar direto numa experiência:
+
+- `https://SEU-DOMINIO/?livre=CODIGO`: Central (pede só o nome, se ainda não houver)
+- `https://SEU-DOMINIO/solicitante?livre=CODIGO`: farmácia que pede
+- `https://SEU-DOMINIO/fornecedora?livre=CODIGO`: farmácia que atende
+- `https://SEU-DOMINIO/aplicativo?livre=CODIGO`: aplicativo do paciente
+
+Se a sessão ainda estava ativa, o nome e o progresso continuam; se tinha acabado, começa uma nova.
+O acesso livre fica guardado naquele navegador até alguém abrir o link de reativação, que volta
+para a sessão normal de três horas.
+
+### Códigos dos links
+
+Os dois códigos ficam em `src/session/codigo.ts` só como hash (`HASH_REATIVAR` e `HASH_LIVRE`).
+Para trocar um deles, gere o hash do novo código (em minúsculas) com `hashCodigo()` desse arquivo
+e substitua o valor. Como não há backend, isso é uma barreira de interface, não uma senha de
+verdade.
 
 O contato oficial não foi encontrado nos projetos; `CONTACT` em `src/config/demo.ts` está vazio.
 Preencha e-mail, telefone ou site para que apareçam na tela de sessão encerrada.
