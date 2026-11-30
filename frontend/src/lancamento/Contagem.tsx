@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import marcaClara from "../assets/brand/wordmark-light.png";
 import logoAuvox from "../assets/brand/logo-auvox.png";
-import { FUSO, LANCAMENTO, LOCAL, RETA_FINAL_MS, TEXTOS } from "./config";
+import { EM_INSTANTES_MS, FUSO, LANCAMENTO, LOCAL, RETA_FINAL_MS, TEXTOS } from "./config";
 import { agora } from "./relogio";
 
 type Partes = { dias: number; horas: number; minutos: number; segundos: number; total: number };
@@ -37,9 +37,11 @@ export function descreverData(ms: number) {
 /** Dia do calendário em Brasília ("2026-12-01"), para comparar "hoje" e "amanhã". */
 const diaEm = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date(ms));
 
-/** "É amanhã", "É hoje" ou "É daqui a pouco" (nas últimas horas); nada antes disso. */
+/** "É amanhã" → "É hoje" → "É daqui a pouco" (2 h) → "Em instantes…" (30 min); nada antes disso. */
 function chamadaDoDia(agoraMs: number, lancamentoMs: number): string | null {
-  if (lancamentoMs - agoraMs <= RETA_FINAL_MS) return "É daqui a pouco";
+  const falta = lancamentoMs - agoraMs;
+  if (falta <= EM_INSTANTES_MS) return "Em instantes…";
+  if (falta <= RETA_FINAL_MS) return "É daqui a pouco";
   const hoje = diaEm(agoraMs), dia = diaEm(lancamentoMs);
   if (hoje === dia) return "É hoje";
   if (diaEm(agoraMs + 86_400_000) === dia) return "É amanhã";
@@ -82,7 +84,8 @@ export default function Contagem({ lancamentoMs, onZero }: Props) {
   const restante = lancamentoMs - instante;
   const p = partes(restante);
   const final = p.total <= 10;
-  const escuro = restante <= RETA_FINAL_MS;
+  // a contagem é sempre escura, com os números verdes; só o destaque muda com o horário
+  const escuro = true;
   const destaque = chamadaDoDia(instante, lancamentoMs);
 
   // reta final: a página inteira escurece (inclusive o fundo atrás do palco e a barra do navegador)

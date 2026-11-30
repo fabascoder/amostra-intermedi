@@ -33,5 +33,6 @@ export const LOCAL = {
     encodeURIComponent("Rua Henriqueta Noguez Brieba, 281 - Conj. Hab. Fazenda do Carmo, São Paulo - SP, 08421-530"),
 } as const;
 
-/** Nas últimas horas a contagem escurece e os números ficam verdes. */
+/** Destaque da contagem: "É daqui a pouco" nas últimas 2 horas, "Em instantes…" nos últimos 30 minutos. */
 export const RETA_FINAL_MS = 2 * 60 * 60 * 1000;
+export const EM_INSTANTES_MS = 30 * 60 * 1000;
