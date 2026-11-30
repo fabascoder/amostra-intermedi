@@ -99,9 +99,13 @@ let ensaio = iniciarEnsaio();
 export const ensaioAtual = (): Ensaio | null => ensaio;
 
 /** Instante do lançamento em ms (do ensaio, se houver), ou null sem lançamento. */
+// npm run dev:sem-lancamento: desenvolvimento direto na plataforma, sem contagem
+// nem abertura. Só existe no servidor de desenvolvimento; o build ignora.
+const SEM_LANCAMENTO = import.meta.env.DEV && import.meta.env.MODE === "sem-lancamento";
+
 export function momentoLancamento(): number | null {
   if (ensaio) return ensaio.lancamentoMs;
-  if (!LANCAMENTO) return null;
+  if (!LANCAMENTO || SEM_LANCAMENTO) return null;
   const ms = Date.parse(LANCAMENTO);
   return Number.isFinite(ms) ? ms : null;
 }
