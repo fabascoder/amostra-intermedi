@@ -80,9 +80,42 @@ function useIndicadorAtivo(navRef) {
   return { posicao, pronto };
 }
 
+// No celular o menu vira uma faixa que rola para o lado. Diz de que lado ainda
+// há itens escondidos, para a borda esmaecer e a setinha aparecer só ali.
+function useRolagemLateral(navRef) {
+  const [lados, setLados] = useState({ esq: false, dir: false });
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return undefined;
+    const medir = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      const esq = max > 1 && nav.scrollLeft > 2;
+      const dir = max > 1 && nav.scrollLeft < max - 2;
+      setLados((a) => (a.esq === esq && a.dir === dir ? a : { esq, dir }));
+    };
+    medir();
+    nav.addEventListener("scroll", medir, { passive: true });
+    const observer = new ResizeObserver(medir);
+    observer.observe(nav);
+    return () => {
+      nav.removeEventListener("scroll", medir);
+      observer.disconnect();
+    };
+  }, [navRef]);
+
+  return lados;
+}
+
 export default function Sidebar({ basePath, unitName, links, pendingOrders = 0 }) {
   const navRef = useRef(null);
   const { posicao, pronto } = useIndicadorAtivo(navRef);
+  const lados = useRolagemLateral(navRef);
+  const classesNav = [posicao && "has-indicator", lados.esq && "tem-mais-esq", lados.dir && "tem-mais-dir"].filter(Boolean).join(" ");
+  const verMais = () => {
+    const nav = navRef.current;
+    nav?.scrollBy({ left: Math.max(120, nav.clientWidth * 0.6), behavior: "smooth" });
+  };
   return (
     <aside className="manager-sidebar">
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -94,7 +127,7 @@ export default function Sidebar({ basePath, unitName, links, pendingOrders = 0 }
       </div>
 
       <div className="manager-sidebar-menu">
-        <nav ref={navRef} aria-label="Menu do gerente" className={posicao ? "has-indicator" : undefined}>
+        <nav ref={navRef} aria-label="Menu do gerente" className={classesNav || undefined}>
           <span
             aria-hidden="true"
             className={`manager-sidebar-indicator${posicao ? " is-visible" : ""}${pronto ? " is-ready" : ""}`}
@@ -114,6 +147,12 @@ export default function Sidebar({ basePath, unitName, links, pendingOrders = 0 }
             </NavLink>
           ))}
         </nav>
+        {/* só um aviso visual: quem usa teclado chega aos itens pelo Tab */}
+        <button type="button" className={`manager-sidebar-mais${lados.dir ? " is-visivel" : ""}`} tabIndex={-1} aria-hidden="true" onClick={verMais}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </button>
       </div>
 
       <div className="manager-sidebar-bottom">

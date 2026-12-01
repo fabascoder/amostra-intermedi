@@ -337,7 +337,8 @@ export function GuiaNaJanela({ guia }: { guia: ReturnType<typeof useGuiaPratico>
  * toque (o alvo, o botão da seta, a janela do pedido e o próprio guia).
  * Qualquer outro toque é barrado e o cartão do guia chama a atenção.
  */
-const SEMPRE_LIVRE = ".guia, .guia-na-janela, .demo-trocar, .skip-link";
+// a setinha do menu só rola a faixa de abas: libera para alcançar um alvo escondido ao lado
+const SEMPRE_LIVRE = ".guia, .guia-na-janela, .demo-trocar, .skip-link, .manager-sidebar-mais";
 export function useGuiaObrigatorio(ativo: boolean, passo: PassoGuia) {
   useEffect(() => {
     if (!ativo) return undefined;
