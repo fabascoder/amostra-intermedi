@@ -175,7 +175,7 @@ Uma camada por cima da plataforma, em `src/lancamento/`, que não altera nada da
 | --- | --- |
 | Antes do lançamento | Só a contagem regressiva, em qualquer endereço (`/`, `/aplicativo`, `/bastidores`…) |
 | No zero | O "0" assenta e a abertura começa sozinha (cerca de 15 s) e termina na tela de boas-vindas |
-| Depois, na primeira visita | A abertura, uma vez, e a plataforma |
+| Depois, a cada visita | Os últimos 10 s da contagem, a abertura e a plataforma (recarregar na mesma aba vai direto à plataforma) |
 | Depois, já tendo visto | A plataforma direto (a camada de lançamento nem é baixada) |
 
 **Data e hora:** `LANCAMENTO` em `src/lancamento/config.ts`, no formato `"2026-12-01T19:00:00-03:00"`
@@ -186,8 +186,8 @@ Uma camada por cima da plataforma, em `src/lancamento/`, que não altera nada da
 - A contagem é a diferença entre agora e a data oficial, recalculada a cada segundo: recarregar não
   muda nada. O horário é conferido uma vez pelo cabeçalho `Date` do próprio servidor (uma requisição
   `HEAD`, sem backend), então um aparelho com o relógio errado ainda chega ao zero junto com os outros.
-- "Já vi a abertura" fica no `localStorage` (`intermedi_abertura_vista`), fora das chaves da sessão:
-  reativar a amostra não repete a abertura.
+- "Já vi a abertura" fica no `sessionStorage` (`intermedi_abertura_vista`), só para a aba, fora das
+  chaves da sessão: quem volta outro dia vê de novo; quem recarrega no meio da amostra não repete.
 - A abertura (`Abertura.tsx`) é uma linha do tempo do GSAP sobre SVG e HTML: o zero vira ponto, o
   ponto vira a linha da frase, a linha se parte em pontos (as farmácias) que formam a cruz do
   logotipo e são ligados um a um, o traço ganha a forma da marca e a luz se abre na logo em cores, que pousa no lugar exato da logo da tela de boas-vindas. A marca foi
@@ -209,7 +209,7 @@ basta) e uma das opções:
 | --- | --- |
 | `?ensaio=CODIGO&fase=contagem&em=10` | Contagem de 10 s, o zero, a abertura e a passagem para a plataforma |
 | `?ensaio=CODIGO&fase=abertura` | Só a abertura (repete a cada vez que abrir) e a plataforma |
-| `?ensaio=CODIGO&fase=depois` | Visitante depois do lançamento: abertura na primeira vez; ao recarregar, a plataforma direto |
+| `?ensaio=CODIGO&fase=depois` | Visitante depois do lançamento: 10 s de contagem e a abertura; ao recarregar, a plataforma direto |
 | `&quadro=8.5` | Para a abertura nesse segundo, para revisar um quadro |
 | `&perfil=leve` | Força o perfil de aparelhos modestos |
 

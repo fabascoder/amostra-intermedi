@@ -95,9 +95,10 @@ class SeguraLancamento extends Component<{ onFalha: () => void; children: ReactN
 }
 
 export default function App() {
-  // Antes do lançamento só a contagem; no zero (ou na primeira visita depois
-  // dele) a abertura; depois, a plataforma. Ela é montada por baixo da
-  // abertura no fim do filme, para a passagem não ter corte.
+  // Antes do lançamento só a contagem; no zero a abertura; depois, a
+  // plataforma. Quem entra depois do horário ganha os últimos 10 s da contagem
+  // e a abertura (a cada visita; recarregar na mesma aba não repete). A
+  // plataforma é montada por baixo da abertura no fim do filme, sem corte.
   // Link livre da equipe (?livre=CODIGO): entra direto na plataforma, sem a
   // contagem nem a abertura, mesmo antes do lançamento (fica neste navegador).
   // Um ensaio (?ensaio=CODIGO) vale mesmo em navegador com acesso livre.

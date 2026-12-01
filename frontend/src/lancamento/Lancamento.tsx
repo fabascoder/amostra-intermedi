@@ -1,13 +1,13 @@
 // Camada de lançamento: contagem e abertura por cima da plataforma. Só é
-// baixada por quem precisa dela (antes do lançamento, ou na primeira visita
-// depois dele); quem já viu a abertura entra direto e nunca carrega este pedaço.
+// baixada por quem precisa dela (antes do lançamento, ou ao entrar depois dele,
+// com 10 s de contagem); quem já viu nesta aba entra direto e nunca a carrega.
 import { useCallback, useEffect, useRef, useState } from "react";
 import logoCor from "../assets/brand/logo-intermedi.webp";
 import marcaClara from "../assets/brand/wordmark-light.png";
 import logoAuvox from "../assets/brand/logo-auvox.png";
 import type { Perfil } from "./Abertura";
 import Contagem from "./Contagem";
-import { ensaioAtual, marcarAberturaVista, momentoLancamento } from "./fase";
+import { alvoReprise, ensaioAtual, marcarAberturaVista, momentoLancamento } from "./fase";
 import { agora, sincronizarRelogio } from "./relogio";
 import type { Som } from "./som";
 import "./lancamento.css";
@@ -66,7 +66,9 @@ type Props = {
 };
 
 export default function Lancamento({ inicio, onMontarDemo, onConcluir }: Props) {
-  const lancamentoMs = momentoLancamento() ?? 0;
+  const real = momentoLancamento() ?? 0;
+  // depois do lançamento, a contagem vai até o fim dos 10 s desta visita
+  const [lancamentoMs, setLancamentoMs] = useState(() => alvoReprise() ?? real);
   const ensaio = ensaioAtual();
   const [etapa, setEtapa] = useState(inicio);
   const [doZero, setDoZero] = useState(false);
@@ -104,15 +106,23 @@ export default function Lancamento({ inicio, onMontarDemo, onConcluir }: Props) 
     }, 1800);
     if (!ensaio) {
       void sincronizarRelogio().then(() => {
-        // relógio do aparelho adiantado: ainda não chegou a hora
-        if (agora() < lancamentoMs) setEtapa("contagem");
+        const reprise = alvoReprise();
+        if (agora() < real) {
+          // relógio do aparelho adiantado: ainda não chegou a hora de verdade
+          setLancamentoMs(real);
+          setEtapa("contagem");
+        } else if (reprise !== null) {
+          // os 10 s foram marcados no relógio do aparelho; a contagem usa o
+          // relógio acertado, então o fim acompanha o acerto
+          setLancamentoMs(reprise + (agora() - Date.now()));
+        }
       });
     }
     return () => {
       window.clearTimeout(medir);
       parar();
     };
-  }, [ensaio, lancamentoMs]);
+  }, [ensaio, real]);
 
   const aoZerar = useCallback(() => {
     setDoZero(true);

@@ -4,17 +4,19 @@
 //
 // Regras do público:
 //   antes do lançamento ............ contagem (o app nunca aparece)
-//   depois, sem ter visto a abertura  abertura e, em seguida, a plataforma
-//   depois, já tendo visto ......... plataforma direto
-// A marcação "já vi" fica no localStorage, fora das chaves da sessão
-// demonstrativa: reativar a amostra não repete a abertura.
+//   depois, a cada visita .......... os últimos 10 s da contagem, a abertura e,
+//                                    em seguida, a plataforma
+//   recarregando na mesma aba ...... plataforma direto
+// A marcação "já vi" vale só para a aba (sessionStorage), fora das chaves da
+// sessão demonstrativa: quem volta outro dia vê de novo; quem recarrega no
+// meio da amostra não fica preso na abertura.
 //
 // Ensaio da equipe (não interfere no público): ?ensaio=CODIGO, com o mesmo
 // código da reativação (em desenvolvimento, qualquer valor). Opções:
 //   &fase=contagem&em=10  contagem de 10 s, zero, abertura e plataforma
 //   &fase=abertura        só a abertura, toda vez que abrir, e a plataforma
-//   &fase=depois          visitante depois do lançamento: abertura na primeira
-//                         vez; ao recarregar, plataforma direto
+//   &fase=depois          visitante depois do lançamento: 10 s de contagem e a
+//                         abertura; ao recarregar, plataforma direto
 //   &quadro=8.5           (com abertura) para a abertura nesse segundo
 //   &perfil=leve          força o perfil de aparelhos modestos
 // O ensaio vive só nesta aba (sessionStorage) e nunca grava a marcação real.
@@ -34,6 +36,8 @@ export type Ensaio = {
 
 const CHAVE_VISTA = "intermedi_abertura_vista";
 const CHAVE_ENSAIO = "intermedi_ensaio";
+/** Quem chega depois do lançamento vê os últimos segundos da contagem. */
+const REPRISE_MS = 10_000;
 const PARAMETROS = ["ensaio", "fase", "em", "quadro", "perfil"];
 
 function armazenamento(tipo: "localStorage" | "sessionStorage"): Storage | null {
@@ -95,6 +99,7 @@ function iniciarEnsaio(): Ensaio | null {
 }
 
 let ensaio = iniciarEnsaio();
+let reprise: number | null = null;
 
 /** Ensaio ativo nesta aba, se houver. */
 export const ensaioAtual = (): Ensaio | null => ensaio;
@@ -111,10 +116,16 @@ export function momentoLancamento(): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
+/**
+ * Visitante depois do lançamento: o fim dos 10 s de contagem desta visita, no
+ * relógio do aparelho (Date.now), ou null quando a contagem é a de verdade.
+ */
+export const alvoReprise = (): number | null => reprise;
+
 export function aberturaVista(): boolean {
   if (ensaio) return ensaio.fase !== "abertura" && ensaio.vista;
   try {
-    return armazenamento("localStorage")?.getItem(CHAVE_VISTA) === "1";
+    return armazenamento("sessionStorage")?.getItem(CHAVE_VISTA) === "1";
   } catch {
     return false;
   }
@@ -127,7 +138,7 @@ export function marcarAberturaVista(): void {
     return;
   }
   try {
-    armazenamento("localStorage")?.setItem(CHAVE_VISTA, "1");
+    armazenamento("sessionStorage")?.setItem(CHAVE_VISTA, "1");
   } catch {
     /* sem armazenamento, a abertura pode aparecer de novo; nada quebra */
   }
@@ -138,7 +149,11 @@ export function faseInicial(agora = Date.now()): Fase {
   const ms = momentoLancamento();
   if (ms === null) return "demo";
   if (agora < ms) return "contagem";
-  return aberturaVista() ? "demo" : "abertura";
+  if (aberturaVista()) return "demo";
+  if (ensaio?.fase === "abertura") return "abertura";
+  // chegou depois: ganha os últimos 10 s da contagem, como quem estava lá no zero
+  reprise = agora + REPRISE_MS;
+  return "contagem";
 }
 
 /** Recomeça o ensaio atual do início (nova contagem, abertura não vista). */
