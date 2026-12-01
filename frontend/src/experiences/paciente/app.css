@@ -2870,3 +2870,36 @@
   .a-trocar-flutuante { display: none; }
   .a-telefone.com-trocar .a-telefone-tela { padding-bottom: 110px; }
 }
+
+/* =====================================================================
+   Onde dói: corpo para tocar, regiões marcadas e sugestões
+   ===================================================================== */
+.a-atalhos { flex-wrap: wrap; }
+.a-atalho-largo { flex-basis: 100%; }
+.a-od-lados { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.16); }
+.a-od-lado { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.a-od-lado.is-ativo { background: var(--a-surface); color: var(--a-primary); }
+.a-od-lado:focus-visible, .a-od-parte:focus-visible, .a-od-chip:focus-visible { outline: 3px solid var(--a-orange); outline-offset: 2px; }
+.a-od-topo { display: flex; flex-direction: column; gap: 12px; }
+.a-od-figura { display: grid; place-items: center; padding: 14px; }
+.a-od-boneco { position: relative; }
+.a-od-halo { position: absolute; left: 10%; right: 10%; top: 18%; bottom: 18%; border-radius: 50%; background: var(--a-orange-soft); }
+.a-od-parte { position: absolute; border: 0; padding: 0; background: var(--a-border); cursor: pointer; transition: background-color 0.18s ease, transform 0.15s ease; }
+.a-od-parte:hover { background: #d4dbd7; }
+.a-od-parte:active { transform: scale(0.96); }
+.a-od-parte.is-marcada { background: #e8754a; }
+.a-od-lateral { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.a-od-conta { min-width: 120px; align-content: center; }
+.a-od-caixa { padding: 14px; border-radius: 18px; }
+.a-od-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.a-od-chip { border: 0; padding: 6px 10px; border-radius: 999px; background: var(--a-orange-soft); color: var(--a-orange); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.a-od-nada { color: var(--a-text-2); }
+.a-od-conta { display: grid; gap: 2px; background: var(--a-primary); color: #fff; }
+.a-od-conta .t-label { color: rgb(255 255 255 / 0.9); }
+.a-od-conta .t-h2 { color: #fff; }
+.a-od-nota, .a-od-alerta { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; padding: 14px 16px; border-radius: 16px; font-size: 14px; line-height: 1.45; }
+.a-od-nota { background: var(--a-blue-soft); color: var(--a-blue); }
+.a-od-alerta { background: var(--a-danger-soft); color: var(--a-danger); font-weight: 600; }
+.a-od-nota .ion, .a-od-alerta .ion { flex-shrink: 0; margin-top: 1px; }
+.a-od-titulo { margin: 24px 0 8px; }
+.a-tela .a-lista-remedios { display: grid; gap: 12px; margin-top: 12px; }

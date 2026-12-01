@@ -21,6 +21,7 @@ import Inicio from "./telas/Inicio";
 import Mascote from "./telas/Mascote";
 import Medicamento from "./telas/Medicamento";
 import Notificacoes from "./telas/Notificacoes";
+import OndeDoi from "./telas/OndeDoi";
 import Perfil from "./telas/Perfil";
 import Remedios from "./telas/Remedios";
 import "@fontsource/poppins/latin-400.css";
@@ -62,7 +63,7 @@ function BarraAbas() {
   );
 }
 
-const TELAS_SEM_ABAS = /\/aplicativo\/(medicamento|farmacia|notificacoes|comprimidos|mascote|buscar)\b/;
+const TELAS_SEM_ABAS = /\/aplicativo\/(medicamento|farmacia|notificacoes|comprimidos|mascote|buscar|onde-doi)\b/;
 // Telas principais com o atalho "Trocar experiência" visível no celular. Fica
 // fora das telas de um remédio ou de uma farmácia, do chat (tem campo no
 // rodapé) e do Perfil (que já tem o botão).
@@ -94,6 +95,7 @@ function Telefone() {
           <Route path="notificacoes" element={<Notificacoes />} />
           <Route path="comprimidos" element={<Comprimidos />} />
           <Route path="mascote" element={<Mascote />} />
+          <Route path="onde-doi" element={<OndeDoi />} />
           <Route path="*" element={<Navigate to="/aplicativo" replace />} />
         </Routes>
       </div>
@@ -110,6 +112,7 @@ function Apresentacao() {
   const atalhos = [
     { titulo: "Buscar um remédio", texto: "Veja onde tem estoque perto de você.", destino: "/aplicativo/buscar", icone: "search-outline" },
     { titulo: "Ver as farmácias", texto: "Horários e o estoque de cada unidade.", destino: "/aplicativo/farmacias", icone: "add-circle-outline" },
+    { titulo: "Onde dói?", texto: "Toque no corpo e veja o que pode ajudar.", destino: "/aplicativo/onde-doi", icone: "body-outline" },
     { titulo: "Montar sua rotina", texto: "Adicione um remédio e confirme as doses.", destino: "/aplicativo/comprimidos", icone: "alarm-outline" },
     { titulo: "Perguntar ao mascote", texto: "Respostas sobre remédios e o app.", destino: "/aplicativo/broto", icone: "chatbubble-ellipses-outline" },
   ];

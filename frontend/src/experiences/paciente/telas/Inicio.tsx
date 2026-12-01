@@ -77,6 +77,13 @@ export default function Inicio() {
               <span className="t-caption">{doses.length ? `${doses.length} na rotina` : "Monte sua rotina"}</span>
             </span>
           </button>
+          <button type="button" className="a-atalho a-atalho-largo a-pressavel" onClick={() => navigate("/aplicativo/onde-doi")}>
+            <Ionicon name="body-outline" size={22} className="a-atalho-icone" />
+            <span className="a-flex">
+              <span className="t-bodyBold">Onde dói?</span>
+              <span className="t-caption">Marque no corpo e veja o que pode ajudar</span>
+            </span>
+          </button>
         </div>
 
         <TituloSecao titulo="Remédios por categoria" acao="Ver todos" onAcao={() => navigate("/aplicativo/remedios")} />
