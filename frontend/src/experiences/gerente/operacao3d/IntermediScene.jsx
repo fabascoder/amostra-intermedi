@@ -302,9 +302,9 @@ export default function IntermediScene({ operacao, selecionado, onSelecionar, fo
       <Canvas
         frameloop="demand"
         flat
-        dpr={leve ? [1, 1.5] : [1, 1.75]}
+        dpr={leve ? [1, 1.25] : [1, 1.75]}
         camera={{ position: VISTAS.geral.posicao, fov: 32, near: 0.5, far: 240 }}
-        gl={{ antialias: true, powerPreference: leve ? "default" : "high-performance" }}
+        gl={{ antialias: !leve, powerPreference: leve ? "default" : "high-performance", failIfMajorPerformanceCaveat: false }}
         onCreated={(state) => {
           state.gl.domElement.addEventListener("webglcontextlost", (event) => {
             // canvas já fora da página = a própria cena foi desmontada (ex.: girou o
@@ -317,7 +317,7 @@ export default function IntermediScene({ operacao, selecionado, onSelecionar, fo
         }}
         onPointerMissed={() => onSelecionar(null)}
       >
-        <SceneEnvironment versao={versaoSombra} />
+        <SceneEnvironment versao={versaoSombra} leve={leve} />
         <PharmacyBuilding />
 
         <StorageArea

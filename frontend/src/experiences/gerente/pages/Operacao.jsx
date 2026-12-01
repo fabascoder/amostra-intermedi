@@ -21,7 +21,18 @@ import { COR_SITUACAO, COR_STATUS } from "../operacao3d/cores";
 import "../styles/operacao.css";
 
 // three.js só é baixado por quem abre a cena
-const IntermediScene = lazy(() => import("../operacao3d/IntermediScene"));
+// Rede de celular oscila: a cena (o pedaço mais pesado) é pedida até 3 vezes.
+const importarCena = async () => {
+  for (let i = 0; ; i++) {
+    try {
+      return await import("../operacao3d/IntermediScene");
+    } catch (erro) {
+      if (i >= 2) throw erro;
+      await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+    }
+  }
+};
+const IntermediScene = lazy(importarCena);
 
 function suportaWebGL() {
   try {
@@ -262,7 +273,7 @@ export default function Operacao() {
   const cena = (
     <>
       <div className="op-canvas" aria-describedby="op-ajuda-3d">
-        <LimiteDaCena key={tentativa3d} onErro={() => setFalha3d("A cena 3D não pôde ser carregada neste navegador. Mostrando a planta 2D.")}>
+        <LimiteDaCena key={tentativa3d} onErro={(erro) => setFalha3d(`A cena 3D não pôde ser carregada neste aparelho. Mostrando a planta 2D. (Detalhe: ${String(erro?.message ?? erro).slice(0, 120)})`)}>
           <Suspense fallback={<p className="op-carregando" role="status">Montando a cena 3D…</p>}>
             <IntermediScene
               operacao={operacao}

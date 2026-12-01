@@ -3,7 +3,8 @@ import { COR } from "./paleta";
 
 // Luz, fundo e sombras suaves. Sem sombras dinâmicas (caras para a GPU): a
 // sombra de contato é calculada uma vez e refeita só quando `versao` muda.
-export default function SceneEnvironment({ versao }) {
+// No celular (leve) a sombra usa uma textura menor: menos memória de vídeo.
+export default function SceneEnvironment({ versao, leve = false }) {
   return (
     <>
       <color attach="background" args={[COR.fundo]} />
@@ -14,7 +15,7 @@ export default function SceneEnvironment({ versao }) {
         key={versao}
         position={[0, 0.012, 0]}
         scale={[34, 24]}
-        resolution={1024}
+        resolution={leve ? 512 : 1024}
         far={4}
         blur={2.2}
         opacity={0.32}
