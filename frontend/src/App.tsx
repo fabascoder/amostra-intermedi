@@ -100,7 +100,8 @@ export default function App() {
   // abertura no fim do filme, para a passagem não ter corte.
   // Link livre da equipe (?livre=CODIGO): entra direto na plataforma, sem a
   // contagem nem a abertura, mesmo antes do lançamento (fica neste navegador).
-  const [fase] = useState(() => (sessaoStore.get().sessao?.livre ? "demo" : faseInicial()));
+  // Um ensaio (?ensaio=CODIGO) vale mesmo em navegador com acesso livre.
+  const [fase] = useState(() => (sessaoStore.get().sessao?.livre && !ensaioAtual() ? "demo" : faseInicial()));
   const [lancando, setLancando] = useState(fase !== "demo");
   const [plataforma, setPlataforma] = useState(fase === "demo");
   const montarPlataforma = useCallback(() => setPlataforma(true), []);

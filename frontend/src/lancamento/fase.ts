@@ -18,7 +18,7 @@
 //   &quadro=8.5           (com abertura) para a abertura nesse segundo
 //   &perfil=leve          força o perfil de aparelhos modestos
 // O ensaio vive só nesta aba (sessionStorage) e nunca grava a marcação real.
-import { HASH_REATIVAR, codigoConfere } from "../session/codigo";
+import { HASH_LIVRE, HASH_REATIVAR, codigoConfere } from "../session/codigo";
 import { LANCAMENTO } from "./config";
 
 export type Fase = "contagem" | "abertura" | "demo";
@@ -83,7 +83,8 @@ function iniciarEnsaio(): Ensaio | null {
   const perfilParam = url.searchParams.get("perfil");
   for (const p of PARAMETROS) url.searchParams.delete(p);
   window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-  if (!import.meta.env.DEV && !codigoConfere(codigo, HASH_REATIVAR)) return lerEnsaioGuardado();
+  // o código da reativação ou o do acesso livre, os dois da equipe
+  if (!import.meta.env.DEV && !codigoConfere(codigo, HASH_REATIVAR) && !codigoConfere(codigo, HASH_LIVRE)) return lerEnsaioGuardado();
   const fase: FaseEnsaio = faseParam === "abertura" || faseParam === "depois" ? faseParam : "contagem";
   const em = Number.isFinite(emParam) && emParam >= 3 ? Math.min(emParam, 172800) : 10; // até 2 dias: dá pra ensaiar o "É amanhã"
   const quadro = quadroParam !== null && Number.isFinite(Number(quadroParam)) ? Math.max(0, Number(quadroParam)) : null;
